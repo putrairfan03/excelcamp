@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ExcelCamp" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>ExcelCamp — Interactive Excel Formulas &amp; Shortcuts Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060f1b',
+              900: '#0B192C',
+              800: '#132844',
+              700: '#1E3A5F',
+              600: '#2A4F7F'
+            },
+            excel: {
+              700: '#0a522a',
+              600: '#0d6535',
+              500: '#107C41',
+              400: '#16a354',
+              100: '#dcfce7',
+              50: '#ecfdf5'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="antialiased">
+  <div class="min-h-screen flex flex-col max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 gap-3.5">
+
+    <!-- ==================== TOP BENTO HEADER BAR ==================== -->
+    <header class="bento-card-dark px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-white">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-excel-500 flex items-center justify-center shadow-lg shadow-emerald-950/50 border border-emerald-400/40 shrink-0">
+          <span class="font-mono-code font-bold text-lg text-white">fx</span>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white">Excel<span class="text-emerald-400">Camp</span></h1>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-navy-700 text-slate-200 border border-slate-500/30">Basic → Master</span>
+          </div>
+          <p class="text-[11.5px] text-slate-300 hidden md:block">Hands-on Formula Lab &amp; Keyboard Shortcut Dojo</p>
+        </div>
+      </div>
+
+      <!-- Center: Mastery Progress Bar -->
+      <div class="flex-1 min-w-[180px] max-w-[340px] hidden lg:flex flex-col gap-1 px-2">
+        <div class="flex justify-between text-[11px] font-semibold text-slate-300">
+          <span>Overall Mastery</span>
+          <span id="mastery-label" class="text-emerald-400 font-mono-code">0 / 0 (0%)</span>
+        </div>
+        <div class="h-2.5 w-full bg-navy-950/80 rounded-full overflow-hidden border border-slate-600/30">
+          <div id="mastery-bar" class="h-full bg-gradient-to-r from-excel-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Right: Stats + Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-950/70 border border-slate-600/30 relative" title="Total Experience Points">
+          <span class="text-amber-400 text-sm">⚡</span>
+          <span id="xp-display" class="font-mono-code font-bold text-sm text-white">0</span>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">XP</span>
+          <div id="xp-float-anchor" class="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-950/70 border border-slate-600/30" title="Current Learning Streak">
+          <span class="text-orange-400 text-sm">🔥</span>
+          <span id="streak-display" class="font-mono-code font-bold text-sm text-white">0</span>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold hidden sm:inline">Streak</span>
+        </div>
+
+        <button id="install-pwa-btn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-300 text-xs font-semibold border border-emerald-400/40 transition cursor-pointer" title="Install ExcelCamp on your device">
+          <span>⬇</span>
+          <span>Install App</span>
+        </button>
+
+        <button id="open-drill-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-xs font-semibold border border-slate-500/30 transition cursor-pointer">
+          <span>⏱</span>
+          <span>Speed Drill</span>
+        </button>
+
+        <button id="open-cheatsheet-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-excel-500 hover:bg-excel-400 text-white text-xs font-semibold shadow-md shadow-emerald-950/40 border border-emerald-400/30 transition cursor-pointer">
+          <span>📖</span>
+          <span>Cheat Sheet</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile / Tablet Mastery Bar -->
+    <div class="lg:hidden bento-card-dark px-4 py-2 flex items-center gap-3 text-white">
+      <span class="text-[11px] font-semibold text-slate-300 shrink-0">Mastery</span>
+      <div class="h-2 flex-1 bg-navy-950/80 rounded-full overflow-hidden">
+        <div id="mastery-bar-mobile" class="h-full bg-gradient-to-r from-excel-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <span id="mastery-label-mobile" class="text-[11px] font-mono-code font-semibold text-emerald-400 shrink-0">0%</span>
+    </div>
+
+    <!-- ==================== 6-TRACK PROGRESSIVE NAV STRIP ==================== -->
+    <nav id="track-nav" aria-label="Curriculum Tracks" class="flex items-center gap-2 overflow-x-auto custom-scroll-dark pb-1">
+      <!-- Populated dynamically by app.js -->
+    </nav>
+
+    <!-- ==================== MAIN SPLIT-SCREEN BENTO WORKSPACE ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 items-stretch">
+
+      <!-- LEFT PANEL: Lesson Guide (5 cols on lg) -->
+      <section class="lg:col-span-5 bento-card flex flex-col overflow-hidden">
+        <!-- Lesson Header & Stepper -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="lesson-track-label" class="text-[11px] font-bold uppercase tracking-wider text-navy-700">Track 1</span>
+              <span id="lesson-level-badge" class="text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-basic">Basic</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="lesson-xp-badge" class="text-[11px] font-mono-code font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">+25 XP</span>
+              <span id="lesson-done-badge" class="hidden text-[10.5px] font-bold text-excel-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">✓ Completed</span>
+            </div>
+          </div>
+
+          <h2 id="lesson-title" class="text-xl font-extrabold text-navy-900 tracking-tight leading-snug">Loading lesson...</h2>
+
+          <!-- Bite-sized lesson progress pills inside track -->
+          <div id="lesson-pills" class="flex items-center gap-1.5 mt-3 overflow-x-auto custom-scroll pb-0.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Lesson Body -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col gap-4 overflow-y-auto custom-scroll">
+          <!-- Concept Explanation -->
+          <div>
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Concept</h3>
+            <p id="lesson-explanation" class="text-[13.5px] leading-relaxed text-slate-700"></p>
+          </div>
+
+          <!-- Syntax Pattern Box -->
+          <div class="rounded-xl bg-navy-900 text-slate-100 p-3.5 border border-navy-700">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Syntax Pattern</span>
+              <span id="lesson-category-tag" class="text-[10px] font-semibold text-slate-400">Aggregation</span>
+            </div>
+            <code id="lesson-syntax" class="font-mono-code text-[13px] font-semibold text-white block break-all"></code>
+          </div>
+
+          <!-- Task Card -->
+          <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/90 p-3.5">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-5 h-5 rounded-md bg-excel-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-excel-700">Your Task</span>
+            </div>
+            <p id="lesson-task" class="text-[13.5px] font-medium text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- Collapsible Hint & Solution -->
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="toggle-hint-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+                <span>💡</span>
+                <span>Hint</span>
+              </button>
+              <button id="toggle-solution-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+                <span>🔑</span>
+                <span>Show Solution</span>
+              </button>
+            </div>
+
+            <div id="hint-panel" class="hidden hint-box rounded-xl bg-amber-50 border border-amber-200 p-3 text-[12.5px] text-amber-900">
+              <span class="font-bold">Hint: </span><span id="lesson-hint-text"></span>
+            </div>
+
+            <div id="solution-panel" class="hidden hint-box rounded-xl bg-slate-900 border border-slate-700 p-3 text-[12.5px] text-emerald-300 flex items-center justify-between gap-2">
+              <div class="overflow-x-auto">
+                <span class="text-slate-400 text-[11px] uppercase tracking-wider block font-semibold mb-0.5">Solution</span>
+                <code id="lesson-solution-text" class="font-mono-code font-semibold text-emerald-300"></code>
+              </div>
+              <button id="apply-solution-btn" type="button" class="shrink-0 px-2.5 py-1 rounded-md bg-excel-500 hover:bg-excel-400 text-white text-[11px] font-semibold transition cursor-pointer">Try It</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Lesson Navigation -->
+        <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+          <button id="prev-lesson-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-navy-900 border border-slate-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>←</span>
+            <span>Previous</span>
+          </button>
+
+          <span id="lesson-counter" class="text-[11.5px] font-mono-code font-semibold text-slate-500">1 / 9</span>
+
+          <button id="next-lesson-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-700 text-white transition cursor-pointer">
+            <span>Next Lesson</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Interactive Simulator (7 cols on lg) -->
+      <section class="lg:col-span-7 bento-card flex flex-col overflow-hidden">
+
+        <!-- Simulator Mode Header -->
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="sim-mode-dot" class="w-2.5 h-2.5 rounded-full bg-excel-500"></span>
+            <span id="sim-mode-label" class="text-xs font-bold uppercase tracking-wider text-navy-900">Mode A: Formula Lab</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="sim-target-pill" class="text-[11px] font-mono-code font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Target: B7</span>
+            <button id="reset-progress-btn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 transition cursor-pointer" title="Reset saved progress">Reset Progress</button>
+          </div>
+        </div>
+
+        <!-- ===== MODE A: FORMULA LAB ===== -->
+        <div id="mode-formula" class="flex-1 flex flex-col">
+          <!-- Formula Bar (fx) -->
+          <div class="px-3 sm:px-4 py-2.5 border-b border-slate-200 bg-white flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div id="active-cell-box" class="w-12 h-9 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center font-mono-code font-bold text-xs text-navy-900">B7</div>
+              <div class="w-8 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center font-mono-code font-bold italic text-sm text-excel-600">fx</div>
+            </div>
+            <input
+              id="formula-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Type your Excel formula here, e.g. =SUM(B2:B6)"
+              class="flex-1 min-w-[160px] h-9 px-3 rounded-lg border border-slate-300 focus:border-excel-500 focus:ring-2 focus:ring-excel-500/20 outline-none font-mono-code text-[13px] font-medium text-navy-900 bg-white transition"
+            />
+            <button
+              id="run-formula-btn"
+              type="button"
+              class="h-9 px-4 rounded-lg bg-excel-500 hover:bg-excel-400 active:scale-[0.98] text-white text-xs font-bold shadow-sm shadow-emerald-900/20 transition cursor-pointer flex items-center gap-1.5 shrink-0"
+            >
+              <span>▶</span>
+              <span>Run Formula</span>
+            </button>
+          </div>
+
+          <!-- Simulated Excel Spreadsheet Grid (A-F, 1-10) -->
+          <div class="flex-1 overflow-auto custom-scroll p-3 sm:p-4 bg-slate-50/40">
+            <div class="rounded-xl overflow-hidden border border-slate-300 shadow-sm bg-white">
+              <table id="excel-table" class="excel-grid">
+                <!-- Generated by app.js -->
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2 flex items-center justify-between flex-wrap gap-1">
+              <span>Tip: Click any cell to inspect its value or insert its reference while typing.</span>
+              <span>Press <kbd class="inline-kbd">Enter</kbd> to run formula</span>
+            </p>
+          </div>
+
+          <!-- Feedback / Debugger Banner -->
+          <div id="formula-feedback" class="mx-3 sm:mx-4 mb-3 sm:mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12.5px] text-slate-600 flex items-start gap-2.5">
+            <span class="text-base leading-none mt-0.5">📊</span>
+            <div>
+              <span class="font-semibold text-navy-900">Ready.</span> Type your formula into the <code class="font-mono-code bg-slate-200 px-1 rounded text-[11.5px]">fx</code> bar and click <strong>Run Formula</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== MODE B: SHORTCUT DOJO ===== -->
+        <div id="mode-shortcut" class="hidden flex-1 flex flex-col p-3.5 sm:p-4 gap-3 bg-slate-50/40">
+          <!-- Live Interactive Mini Excel Sheet Preview -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Live Excel Preview</span>
+                <span id="dojo-preview-state" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Before Shortcut</span>
+              </div>
+              <button id="dojo-replay-btn" type="button" class="hidden text-[11px] font-semibold text-excel-600 hover:text-excel-700 cursor-pointer">↺ Reset Preview</button>
+            </div>
+            <div id="dojo-sheet-preview" class="mini-excel-wrap">
+              <!-- Generated dynamically by app.js -->
+            </div>
+          </div>
+
+          <!-- Live Capture Stage -->
+          <div id="dojo-zone" tabindex="0" class="dojo-zone rounded-2xl bg-white border-2 border-dashed border-slate-300 flex flex-col items-center justify-center px-4 py-4 text-center gap-3 relative overflow-hidden transition">
+            <!-- Status pill -->
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-excel-700 text-[10.5px] font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-excel-500 dojo-pulse"></span>
+              <span id="dojo-status-label">Listening for keyboard input</span>
+            </div>
+
+            <!-- Target Keycaps -->
+            <div>
+              <p class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wider mb-2" id="dojo-prompt-type">Press This Combination</p>
+              <div id="dojo-target-keys" class="flex items-center justify-center gap-2 flex-wrap">
+                <!-- Keycaps generated dynamically -->
+              </div>
+            </div>
+
+            <!-- Live Pressed Keys Indicator -->
+            <div class="flex items-center gap-2 flex-wrap justify-center min-h-[30px]">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Live Input:</span>
+              <div id="dojo-live-keys" class="flex items-center justify-center gap-1.5 flex-wrap min-h-[28px]">
+                <span class="text-xs text-slate-400 italic">Click here or press any key...</span>
+              </div>
+            </div>
+
+            <!-- Safe Fallback Button (for browser-restricted shortcuts like Ctrl+R, Ctrl+T, F4, Alt+H+O+I) -->
+            <div class="flex flex-col items-center gap-1">
+              <button id="dojo-fallback-btn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                <span>🖱</span>
+                <span id="dojo-fallback-label">Simulate Shortcut (Safe Fallback)</span>
+              </button>
+              <span id="dojo-restricted-note" class="text-[10.5px] text-slate-400 max-w-md hidden">
+                This shortcut is sometimes intercepted by web browsers. Use the safe button above if needed!
+              </span>
+            </div>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="shortcut-feedback" class="rounded-xl border border-slate-200 bg-white p-2.5 text-[12.5px] text-slate-600 flex items-start gap-2.5">
+            <span class="text-base leading-none mt-0.5">⌨️</span>
+            <div>
+              <span class="font-semibold text-navy-900">Dojo Ready.</span> Physically press the highlighted keys on your keyboard to watch the Excel sheet react.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1 pt-1">
+      <div class="flex items-center gap-2.5">
+        <img src="putrairfan-nobg.png" alt="putrairfan mascot" class="w-11 h-11 object-contain drop-shadow-md hover:scale-110 transition-transform" />
+        <span><strong class="text-slate-200 font-semibold">ExcelCamp</strong> • Crafted by <span class="text-emerald-400 font-semibold">© putrairfan</span></span>
+      </div>
+      <span>Progress auto-saved locally in your browser</span>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL: MASTER CHEAT SHEET ==================== -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-6">
+    <div class="bento-card w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden animate-slide-up">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+            <span>📖</span>
+            <span>Master Cheat Sheet</span>
+          </h2>
+          <p class="text-xs text-slate-300">Search every Excel formula &amp; shortcut from Basic to Master</p>
+        </div>
+        <button id="close-cheatsheet-btn" type="button" class="w-8 h-8 rounded-lg bg-navy-700 hover:bg-navy-600 text-white flex items-center justify-center text-lg cursor-pointer transition">×</button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="cheat-search" type="text" placeholder="Search formulas, shortcuts, or keywords (e.g. XLOOKUP, Filter, $)" class="flex-1 min-w-[200px] h-9 px-3.5 rounded-xl border border-slate-300 focus:border-excel-500 focus:ring-2 focus:ring-excel-500/20 outline-none text-sm bg-white" />
+          <div id="cheat-level-filters" class="flex items-center gap-1 flex-wrap">
+            <!-- Level filter buttons -->
+          </div>
+        </div>
+        <div id="cheat-cat-filters" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Category filter buttons -->
+        </div>
+      </div>
+
+      <!-- Bento Grid Cards -->
+      <div id="cheat-grid" class="p-5 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-slate-50/50 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SPEED DRILL (EXAM MODE) ==================== -->
+  <div id="drill-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-6">
+    <div class="bento-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+            <span>⏱</span>
+            <span>Speed Drill Exam Mode</span>
+          </h2>
+          <p class="text-xs text-slate-300">5 randomized formula &amp; shortcut challenges</p>
+        </div>
+        <button id="close-drill-btn" type="button" class="w-8 h-8 rounded-lg bg-navy-700 hover:bg-navy-600 text-white flex items-center justify-center text-lg cursor-pointer transition">×</button>
+      </div>
+
+      <div id="drill-body" class="p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto custom-scroll">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (pure Vanilla JS, zero build step required) -->
+  <script src="formula-engine.js"></script>
+  <script src="curriculum.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // PWA Service Worker & Chrome Install Prompt
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('install-pwa-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
